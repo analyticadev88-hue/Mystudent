@@ -1,0 +1,289 @@
+# KIMI CODE PROMPT - Student Accommodation App (MAD CSE201 Assignment)
+# ================================================================
+# Paste this ENTIRE prompt into Kimi Code. It will build the complete project.
+# ================================================================
+
+## PROJECT OVERVIEW
+Build a complete Android Studio project called "StudentAccommodationApp" using Kotlin with XML layouts (Empty Views Activity template). This is a student accommodation finder app for Botswana Accountancy College students in Gaborone.
+
+## DESIGN SYSTEM
+- Primary Color (Teal): #00897B
+- Secondary Color (Dark Teal): #00695C
+- Accent Color (Light Teal): #4DB6AC
+- Background: #FFFFFF (White)
+- Surface/Cards: #FAFAFA (Off-white)
+- Text Primary: #212121 (Near Black)
+- Text Secondary: #757575 (Gray)
+- Error: #D32F2F (Red)
+- Success: #388E3C (Green)
+- Font: Roboto (system default)
+- Style: Clean, minimalistic, modern with rounded corners (12dp), subtle shadows
+- Navigation: BottomNavigationView with 4 tabs (Home, Search, Reservations, Profile)
+
+## TECHNICAL STACK
+- Kotlin 1.9.22
+- Minimum SDK 24, Target SDK 34
+- Room Database 2.6.1 with KSP
+- ViewBinding enabled
+- Navigation Component
+- Glide for images
+- Coroutines
+- Material Design 3 components
+
+## DATABASE SCHEMA (Room)
+
+### Entity: Student
+@Entity(tableName = "students")
+data class Student(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val studentId: String,
+    val firstName: String,
+    val lastName: String,
+    val email: String,
+    val password: String,
+    val phone: String,
+    val program: String,
+    val yearOfStudy: Int,
+    val preferences: String?,
+    val role: String = "student",
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+### Entity: Listing (Accommodation)
+@Entity(tableName = "listings")
+data class Listing(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val title: String,
+    val description: String,
+    val price: Double,
+    val depositAmount: Double,
+    val location: String,
+    val type: String,
+    val amenities: String,
+    val availabilityDate: Long,
+    val imageUrl: String,
+    val landlordName: String,
+    val landlordPhone: String,
+    val landlordEmail: String,
+    val status: String = "available",
+    val reservedByStudentId: String? = null,
+    val reservedAt: Long? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val distanceToCampus: Double? = null,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+### Entity: Reservation
+@Entity(tableName = "reservations")
+data class Reservation(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val referenceNumber: String,
+    val studentId: String,
+    val listingId: Int,
+    val amount: Double,
+    val paymentMethod: String,
+    val paymentStatus: String = "pending",
+    val receiptNumber: String? = null,
+    val reservedAt: Long = System.currentTimeMillis(),
+    val expiresAt: Long? = null
+)
+
+### Entity: ChatMessage
+@Entity(tableName = "chat_messages")
+data class ChatMessage(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val senderId: String,
+    val receiverId: String,
+    val listingId: Int,
+    val message: String,
+    val timestamp: Long = System.currentTimeMillis(),
+    val isRead: Boolean = false
+)
+
+### Entity: Notification
+@Entity(tableName = "notifications")
+data class AppNotification(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val title: String,
+    val message: String,
+    val type: String,
+    val listingId: Int? = null,
+    val isRead: Boolean = false,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+## DAOs
+Create DAOs for each entity with @Insert, @Update, @Delete, @Query for all CRUD operations, filtering, searching, getting reservations by student, chat messages between users, and unread notifications.
+
+## SCREENS (Minimum 6 Activities/Fragments)
+
+### 1. LoginActivity (Launch Screen)
+- BAC logo or app icon at top
+- Email and Password fields with validation
+- "Login" button (teal, rounded)
+- "Don't have an account? Register" link
+- "Forgot Password?" link
+- Role selection toggle (Student / Provider)
+- Background: White with teal accent shapes
+
+### 2. RegisterActivity
+- BAC student ID field
+- First Name, Last Name fields
+- Email validation
+- Phone number
+- Program dropdown (BSc CS, BSc IT, BCom, BBA, Diploma IT)
+- Year of Study (1-4)
+- Password + Confirm Password
+- Role selection
+- "Register" button
+- Input validation with error messages
+
+### 3. MainActivity (Home Screen with Bottom Nav)
+Tab 1: Home Fragment - Welcome message "Dumela, [Name]!", horizontal featured listings, grid of all listings (2 columns), each card shows Image, Title, Price (BWP), Location, Type badge, pull to refresh, Floating Action Button for filters
+Tab 2: Search/Filter Fragment - Search bar, filter chips for Location, Type, Price range, Amenities, Availability date picker, Apply/Clear buttons, results list
+Tab 3: Reservations Fragment - List of user's reservations, each shows Listing image, Title, Reference number, Status badge, tap to view receipt, empty state
+Tab 4: Profile Fragment - User avatar and name, Student details card, "My Preferences", "Notifications" with badge, "Chat History", "Logout" button
+
+### 4. ListingDetailActivity
+- Large header image with back button and share button
+- Title, Price (BWP/month), Location
+- Type badge and Status badge
+- Amenities section with icon chips
+- Description expandable card
+- Landlord Details card with phone/email
+- Distance to Campus with map preview
+- Availability date and Deposit Required
+- Bottom bar with "Contact Landlord" and "Reserve Now" buttons
+- If reserved by someone else: show "Reserved" badge, disable reserve button
+
+### 5. ReservationActivity (Payment Flow)
+Step 1: Review - Listing summary card, Price breakdown (Monthly rent + Deposit = Total), "Proceed to Payment" button
+Step 2: Payment Method - Radio buttons: Simulated Bank Transfer, Mobile Money, Cash Payment at Campus Office, "Simulate Payment" button
+Step 3: Confirmation - Success animation, Receipt card with Reference Number "RES-2024-XXXX", Date/Time, Student Name/ID, Listing Details, Amount Paid, Payment Method, "Download Receipt" button, "View My Reservations" button, "Back to Home" button
+
+### 6. ChatActivity (Extension Feature)
+- Toolbar with landlord name and listing title
+- RecyclerView of messages (bubble style)
+- Input field with send button
+- Messages show timestamp
+- Online/offline status indicator
+- "View Listing" button in toolbar
+
+## DATA SEEDING (Pre-populate on first launch)
+
+### 50 Students (Setswana Names)
+Males: Kabelo, Thabo, Neo, Thato, Lesego, Katlego, Tumelo, Boitumelo, Oarabile, Tshepo, Kealeboga, Mpho, Tshiamo, Resego, Gomotsegang, Kagiso, Tshegofatso, Onalenna, Amogelang, Karabo, Dineo, Leatile, Masego, Bokamoso, Tumediso
+Females: Refilwe, Botshelo, Lorato, Tlhalefo, Malebogo, Gaone, Dimpho, Bonang, Tsholofelo, Palesa, Lesedi, Bontle, Dineo, Keneilwe, Tumediso, Gofaone, Leungo, Tsholofelo, Masego, Bokamoso, Keneilwe, Ontiretse, Warona, Gosego, Resego
+Surnames: Molefe, Modise, Kgosi, Seleka, Tladi, Mooketsi, Motsumi, Ramotswa, Kgafela, Mmereki, Ditsele, Phuthego, Mabiletsa, Gabotlale, Sebone, Mothibi, Montsho, Mothupi, Motswagole, Moroka, Kebonemodisa, Seitshiro, Tlhong, Gabanakgosi, Mokalake
+Programs: BSc Computer Science, BSc Information Systems, BCom Accounting, BBA, Diploma in IT, BSc Software Engineering, BSc Cyber Security, BCom Finance, BSc Data Science, BSc Networking
+Student IDs: BAC2023001 through BAC2023050
+Passwords: All seeded students use password "password123" for demo
+
+### 50 Listings (Gaborone Areas)
+Locations: Block 3, Block 5, Block 6, Block 8, Block 10, Tlokweng, Broadhurst, Phase 2, Phase 4, Gaborone West, Gaborone North, Village, Main Mall area, Tsholofelo, Sebele
+Types: Single Room (15), Shared Room (10), Apartment (10), Studio (8), Hostel (7)
+Prices: BWP 800 - BWP 4500 per month
+Deposits: BWP 500 - BWP 3000
+Amenities: WiFi, Parking, Security Guard, Furnished, Kitchen Access, Laundry, Gym, Air Conditioning, Study Desk, Wardrobe, En-suite Bathroom, Swimming Pool, Backup Power, Water Tank
+
+### 5 Providers/Landlords
+Mr. Kgosi Molefe (Block 3 Rentals), Mrs. Refilwe Tladi (Tlokweng Properties), Mr. Thabo Seleka (Campus Housing), Mrs. Gaone Mooketsi (Gaborone West Apartments), Mr. Kabelo Ramotswa (Student Hostels)
+
+## FEATURES TO IMPLEMENT
+
+A. User Management [20 marks]
+- Registration with all fields validated
+- Login with email/password
+- Password hashing (simple hash for demo)
+- Role-based access
+- Session management (SharedPreferences)
+- 50 pre-seeded student accounts
+
+B. Listings [25 marks]
+- Display 50 listings in grid
+- Each listing has image, title, price, location, type
+- Amenities displayed as chips
+- Availability date shown
+- Deposit amount shown
+- Detail view with all info
+
+C. Smart Filtering & Alerts [20 marks]
+- Filter by availability date
+- Filter by location
+- Filter by price range
+- Filter by type
+- Filter by amenities
+- Save preferences to student profile
+- Local notification when listing matches saved preferences
+- Notification channel setup
+- Badge count on notification icon
+
+D. Deposit and Reservation [15 marks]
+- Simulated payment workflow (3 steps)
+- Generate unique receipt/reference number
+- Change listing status to "Reserved" after payment
+- Prevent other users from reserving a reserved room
+- Show "Reserved" badge on listing
+- 48-hour reservation hold
+- Reservation history
+- Receipt generation
+
+E. Extension Feature - CHAT [20 marks]
+- Chat interface between student and landlord
+- Message bubbles (sent right, received left)
+- Timestamps
+- Message persistence in Room DB
+- Unread message count
+- Notification on new message
+- Chat history list
+
+## INPUT VALIDATIONS
+- Email: Valid email format
+- Password: Minimum 6 characters
+- Phone: Botswana format (+267 XX XXX XXX)
+- Student ID: Format BACYYYYXXX
+- Price/Deposit: Positive numbers only
+- Required fields: Cannot be empty
+- Date: Cannot be in the past for availability
+
+## FILE STRUCTURE
+StudentAccommodationApp/
+- app/src/main/java/com/example/studentaccommodation/
+  - StudentAccommodationApp.kt (Application class)
+  - data/AppDatabase.kt
+  - data/dao/ (StudentDao, ListingDao, ReservationDao, ChatDao, NotificationDao)
+  - data/entities/ (Student, Listing, Reservation, ChatMessage, AppNotification)
+  - data/repository/ (StudentRepository, ListingRepository, ReservationRepository, ChatRepository)
+  - data/seed/DataSeeder.kt and SeedData.kt
+  - ui/activities/ (LoginActivity, RegisterActivity, MainActivity, ListingDetailActivity, FilterActivity, ReservationActivity, ChatActivity)
+  - ui/adapters/ (ListingAdapter, ReservationAdapter, ChatAdapter, NotificationAdapter)
+  - ui/fragments/ (HomeFragment, SearchFragment, ReservationsFragment, ProfileFragment)
+  - viewmodel/ (ListingViewModel, StudentViewModel, ReservationViewModel, ChatViewModel)
+  - utils/ (Constants, NotificationHelper, PreferenceManager, ValidationUtils, DateUtils)
+- app/src/main/res/layout/ (all activity and fragment layouts, item layouts, dialog layouts)
+- app/src/main/res/drawable/ (button backgrounds, card backgrounds, chip backgrounds, badges, message bubbles, all icons)
+- app/src/main/res/values/ (colors.xml with Black/White/Teal palette, strings.xml, themes.xml, styles.xml, dimens.xml)
+- app/src/main/res/menu/bottom_nav_menu.xml
+- app/src/main/res/navigation/mobile_navigation.xml
+
+## COLORS.XML (Exact values)
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<<resources>
+    <color name="teal_primary">#00897B</color>
+    <color name="teal_dark">#00695C</color>
+    <color name="teal_light">#4DB6AC</color>
+    <color name="teal_50">#E0F2F1</color>
+    <color name="black">#212121</color>
+    <color name="white">#FFFFFF</color>
+    <color name="off_white">#FAFAFA</color>
+    <color name="gray_light">#F5F5F5</color>
+    <color name="gray">#757575</color>
+    <color name="gray_dark">#424242</color>
+    <color name="error">#D32F2F</color>
+    <color name="success">#388E3C</color>
+    <color name="warning">#F57C00</color>
+    <color name="available_green">#4CAF50</color>
+    <color name="reserved_orange">#FF9800</color>
+</resources>
